@@ -1,0 +1,46 @@
+---
+import { Image } from "astro:assets";
+import SectionHeading from "../ui/SectionHeading.astro";
+import { productos } from "../../data/productos";
+---
+
+<section id="productos" class="bg-white px-6 py-24">
+  <div class="mx-auto max-w-6xl">
+    <SectionHeading
+      eyebrow="Para llevar a casa"
+      title="Nuestros Productos"
+      description="Café en grano y molido, tostado artesanalmente para que disfrutes Vita Café donde estés."
+    />
+
+    <div data-reveal-stagger class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        productos.map((p) => (
+          <article class="group flex flex-col overflow-hidden rounded-3xl bg-crema ring-1 ring-latte transition-shadow duration-500 hover:shadow-2xl">
+            <!-- Escenario de la bolsa -->
+            <div class="relative grid aspect-[4/5] place-items-center overflow-hidden" style={`--accent: ${p.accent}`}>
+              <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,var(--accent)_0%,transparent_70%)]" />
+              <div class="absolute bottom-[9%] h-5 w-1/2 rounded-[50%] bg-espresso/30 blur-md transition-all duration-500 group-hover:w-2/5 group-hover:opacity-60" />
+              <div data-float class="relative h-[76%]">
+                <Image
+                  src={p.image}
+                  alt={`Bolsa de ${p.name}`}
+                  width={200}
+                  densities={[1, 2]}
+                  class="h-full w-auto object-contain drop-shadow-[0_18px_22px_rgba(31,18,9,0.3)] transition-transform duration-500 ease-out group-hover:-translate-y-3 group-hover:-rotate-2 group-hover:scale-105"
+                />
+              </div>
+            </div>
+
+            <div class="flex flex-1 flex-col border-t border-latte p-6">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="font-display text-xl font-semibold text-coffee">{p.name}</h3>
+                <p class="shrink-0 font-semibold text-caramel-dark">{p.price}</p>
+              </div>
+              <p class="mt-2 text-sm text-coffee-light/80">{p.description}</p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

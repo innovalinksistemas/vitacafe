@@ -1,0 +1,46 @@
+---
+import { Image } from "astro:assets";
+import SectionHeading from "../ui/SectionHeading.astro";
+import catarata from "../../assets/catarata.jpg";
+---
+
+<section id="nosotros" class="bg-crema px-6 py-24">
+  <div class="mx-auto grid max-w-6xl items-center gap-16 lg:grid-cols-2">
+    <div>
+      <SectionHeading eyebrow="Quiénes somos" title="Nuestra Historia" align="left" />
+      <div data-reveal-stagger class="-mt-4 space-y-5 leading-relaxed text-coffee-light">
+        <p>
+          En 1995, con una pasión inquebrantable por el café y un sueño de compartir los sabores auténticos de Costa
+          Rica con el mundo, fundamos Vita Café en el corazón del Valle Central.
+        </p>
+        <p>
+          Lo que comenzó como un pequeño taller de tostado familiar se ha convertido en una referencia de calidad y
+          tradición. Durante casi tres décadas, hemos perfeccionado nuestras técnicas artesanales, manteniendo siempre
+          el compromiso con la excelencia y la sostenibilidad.
+        </p>
+        <p>
+          Cada grano que tostamos cuenta una historia: la del agricultor que lo cultivó con dedicación, la de la tierra
+          que lo nutrió, y la nuestra, que lo transforma con pasión en cada taza perfecta.
+        </p>
+      </div>
+    </div>
+
+    <div class="relative mx-auto w-full max-w-md lg:max-w-none">
+      <div data-reveal class="aspect-[4/5] overflow-hidden rounded-3xl shadow-2xl">
+        <Image
+          src={catarata}
+          alt="Vita Café junto a la catarata Río Fortuna"
+          width={1200}
+          widths={[480, 800, 1200]}
+          sizes="(min-width: 1024px) 540px, 100vw"
+          data-parallax-img
+          class="h-[115%] w-full object-cover"
+        />
+      </div>
+      <div class="absolute -bottom-6 -left-6 rounded-2xl bg-coffee px-7 py-5 text-crema shadow-xl">
+        <p data-count="2" class="font-display text-4xl font-bold leading-none text-caramel">2</p>
+        <p class="mt-1 text-xs uppercase tracking-widest">años de buen café</p>
+      </div>
+    </div>
+  </div>
+</section>

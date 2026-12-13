@@ -1,0 +1,83 @@
+---
+import { Image } from "astro:assets";
+import SectionHeading from "../ui/SectionHeading.astro";
+import { cafeterias, type HighlightIcon } from "../../data/cafeterias";
+
+// Trazos SVG (24×24, línea) para cada punto destacado
+const icons: Record<HighlightIcon, string> = {
+  forest: "M12 3l5 7h-3l4 6H6l4-6H7l5-7zM12 16v5",
+  terrace: "M3 11a9 9 0 0 1 18 0H3zM12 11v10M8 21h8",
+  camera: "M4 8h3l2-3h6l2 3h3v11H4V8zM12 16.5a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  pin: "M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  togo: "M7 8h10l-1.2 13H8.2L7 8zM6 5h12v3H6zM10 2h4",
+};
+---
+
+<section id="cafeterias" class="bg-crema px-6 py-24">
+  <div class="mx-auto max-w-6xl">
+    <SectionHeading
+      eyebrow="Visítanos"
+      title="Nuestras Cafeterías"
+      description="Dos espacios en La Fortuna para disfrutar un buen café: uno en medio del bosque y otro en pleno centro."
+    />
+
+    <div data-reveal-stagger class="grid gap-8 md:grid-cols-2">
+      {
+        cafeterias.map((c) => (
+          <article class="group flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-latte transition-shadow hover:shadow-xl">
+            <div class="relative aspect-[4/3] overflow-hidden">
+              <span class="absolute top-4 left-4 z-10 rounded-full bg-espresso/70 px-3 py-1 text-xs font-medium tracking-wide text-crema backdrop-blur">
+                {c.badge}
+              </span>
+              <Image
+                src={c.image}
+                alt={c.imageAlt}
+                width={1200}
+                widths={[480, 800, 1200]}
+                sizes="(min-width: 768px) 560px, 100vw"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div class="flex flex-1 flex-col p-8">
+              <h3 class="font-display text-2xl font-semibold text-coffee">{c.name}</h3>
+              <p class="mt-2 text-sm leading-relaxed text-coffee-light/90 italic">{c.tagline}</p>
+
+              <ul class="mt-5 mb-6 flex flex-wrap gap-2" aria-label="Lo que encontrarás">
+                {c.highlights.map(({ icon, label }) => (
+                  <li class="inline-flex items-center gap-1.5 rounded-full bg-crema px-3 py-1.5 text-xs font-medium text-coffee ring-1 ring-latte">
+                    <svg class="h-3.5 w-3.5 text-caramel-dark" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d={icons[icon]} />
+                    </svg>
+                    {label}
+                  </li>
+                ))}
+              </ul>
+
+              <dl class="mt-auto space-y-3 border-t border-latte pt-5 text-sm text-coffee-light">
+                <div class="flex gap-3">
+                  <dt class="sr-only">Dirección</dt>
+                  <svg class="mt-0.5 h-4 w-4 shrink-0 text-caramel" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 21s-7-6.2-7-11a7 7 0 1 1 14 0c0 4.8-7 11-7 11z" />
+                    <circle cx="12" cy="10" r="2.5" />
+                  </svg>
+                  <dd>{c.address}</dd>
+                </div>
+                <div class="flex gap-3">
+                  <dt class="sr-only">Horario</dt>
+                  <svg class="mt-0.5 h-4 w-4 shrink-0 text-caramel" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" />
+                    <path d="M12 7v5l3 2" />
+                  </svg>
+                  <dd>{c.hours}</dd>
+                </div>
+              </dl>
+              <a href={c.mapUrl} target="_blank" rel="noopener noreferrer" class="btn mt-6 self-start bg-coffee text-crema hover:bg-coffee-light">
+                Ver en el mapa
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

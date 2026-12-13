@@ -1,73 +1,104 @@
 ---
 import { Image } from "astro:assets";
-import logo from "../assets/bandera.png";
+import bandera from "../assets/bandera.png";
+import { nav, site } from "../data/site";
 ---
 
+<header
+  id="site-header"
+  class="fixed inset-x-0 top-0 z-50 transition-all duration-500 data-[hidden]:-translate-y-full data-[scrolled]:bg-espresso/85 data-[scrolled]:shadow-lg data-[scrolled]:backdrop-blur motion-reduce:transition-none"
+>
+  <div class="mx-auto flex h-18 max-w-6xl items-center justify-between px-6">
+    <a href="#inicio" class="flex items-center gap-3 font-display text-xl font-semibold tracking-wide text-crema">
+      {site.name.toUpperCase()}
+      <Image src={bandera} alt="Bandera de Costa Rica" class="h-4 w-auto rounded-sm" width={40} />
+    </a>
 
-<nav id="main-nav" class="fixed top-0 left-0 w-screen px-4 flex items-center text-center justify-between sm:justify-around z-50 transition-all ease-in-out duration-300 bg-transparent">
+    <nav aria-label="Principal" class="hidden md:block">
+      <ul class="flex items-center gap-8 text-sm font-medium">
+        {
+          nav.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                data-nav-link
+                class="relative py-1 text-crema/80 transition-colors after:absolute after:inset-x-0 after:-bottom-0.5 after:h-px after:origin-left after:scale-x-0 after:bg-caramel after:transition-transform hover:text-caramel data-[active]:text-caramel data-[active]:after:scale-x-100"
+              >
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
 
-  <div class="flex items-center text-white text-2xl sm:text-2xl font-bold pr-4  pt-6 ">
-    <h1 class="mr-4">VITA CAFE</h1><Image class="h-8 w-8 sm:h-7  sm:w-auto animate-pulse " src={logo} alt="bandera" />
-  </div>
-
-  <div class="hidden md:flex items-center justify-center space-x-6 pt-6">
-    <a href="/" class="text-white/90 hover:text-blue-200">Inicio</a>
-    <a href="#technologies" class="text-white/90 hover:text-blue-200">Productos</a>
-    <a href="#aboutUs" class="text-white/90 hover:text-blue-200">Nosotros</a>
-  </div>
-
-
-
-  <div class="md:hidden">
-    <button id="menu-button" class="text-white focus:outline-none pt-6">
-      <svg
-        class="w-10 h-10"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-        xmlns="http://www.w3.org/2000/svg"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M4 6h16M4 12h16M4 18h16"></path>
+    <button
+      id="menu-button"
+      type="button"
+      class="text-crema md:hidden"
+      aria-controls="mobile-menu"
+      aria-expanded="false"
+      aria-label="Abrir menú"
+    >
+      <svg class="h-8 w-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="icon-open" stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
+        <path class="icon-close hidden" stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M6 18L18 6"></path>
       </svg>
     </button>
   </div>
-</nav>
 
-<div
-  id="mobile-menu"
-  class="md:hidden hidden fixed top-16 left-0 w-full bg-blue-500/90 z-40 shadow-lg"
->
-  <a href="/" class="block px-4 py-3 text-white hover:bg-blue-700">Inicio</a>
-  <a href="#services" class="block px-4 py-3 text-white hover:bg-blue-700">Menu</a>
-  <a href="#technologies" class="block px-4 py-3 text-white hover:bg-blue-700">Productos</a>
-  <a href="#aboutUs" class="block px-4 py-3 text-white hover:bg-blue-700">Nosotros</a>
-</div>
+  <nav id="mobile-menu" aria-label="Móvil" class="hidden border-t border-white/10 bg-espresso/95 backdrop-blur md:hidden">
+    <ul class="px-6 py-2">
+      {
+        nav.map(({ label, href }) => (
+          <li>
+            <a href={href} data-nav-link class="block py-3 text-crema/90 hover:text-caramel data-[active]:text-caramel">
+              {label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <!-- Barra de progreso de scroll (animada con GSAP) -->
+  <div data-progress class="absolute bottom-0 left-0 h-0.5 w-full origin-left scale-x-0 bg-caramel"></div>
+</header>
 
 <script>
-  const menuButton = document.getElementById("menu-button");
-  const mobileMenu = document.getElementById("mobile-menu");
-  const nav = document.getElementById("main-nav");
+  const header = document.getElementById("site-header")!;
+  const button = document.getElementById("menu-button")!;
+  const menu = document.getElementById("mobile-menu")!;
 
-  menuButton.addEventListener("click", () => {
-    mobileMenu.classList.toggle("hidden");
+  const setOpen = (open: boolean) => {
+    menu.classList.toggle("hidden", !open);
+    button.setAttribute("aria-expanded", String(open));
+    button.setAttribute("aria-label", open ? "Cerrar menú" : "Abrir menú");
+    button.querySelector(".icon-open")?.classList.toggle("hidden", open);
+    button.querySelector(".icon-close")?.classList.toggle("hidden", !open);
+    updateScrolled();
+  };
+
+  let lastY = window.scrollY;
+  // Al navegar con un enlace interno el header no se oculta durante el desplazamiento
+  let keepVisibleUntil = 0;
+  document.addEventListener("click", (e) => {
+    if ((e.target as Element).closest('a[href^="#"]')) keepVisibleUntil = Date.now() + 1800;
   });
 
-  // Scroll listener para cambiar estilo del navbar
-  window.addEventListener("scroll", () => {
-    if (window.scrollY > 30) {
-      nav.classList.add("bg-[#43260F]/70", "shadow-md", "py-2");
-      nav.classList.remove("bg-transparent", "py-6");
-    } else {
-      nav.classList.remove("bg-[#43260F]/70", "shadow-md", "py-2");
-      nav.classList.add("bg-transparent", "py-6");
-    }
-  });
+  const updateScrolled = () => {
+    const y = window.scrollY;
+    const menuOpen = !menu.classList.contains("hidden");
+    header.toggleAttribute("data-scrolled", y > 30 || menuOpen);
+    // Se oculta al bajar y reaparece al subir (umbral de 8px para evitar parpadeos)
+    const delta = y - lastY;
+    if (menuOpen || y < 400 || delta < -8 || Date.now() < keepVisibleUntil) header.removeAttribute("data-hidden");
+    else if (delta > 8) header.setAttribute("data-hidden", "");
+    if (Math.abs(delta) > 8) lastY = y;
+  };
 
-  // Set clase inicial
-  nav.classList.add("py-6");
-  
+  button.addEventListener("click", () => setOpen(menu.classList.contains("hidden")));
+  menu.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => setOpen(false)));
+  window.addEventListener("scroll", updateScrolled, { passive: true });
+  updateScrolled();
 </script>

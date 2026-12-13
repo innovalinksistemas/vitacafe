@@ -1,0 +1,82 @@
+---
+import { Image } from "astro:assets";
+import bg from "../../assets/bg-cafe-1.jpg";
+import logo from "../../assets/logovitab.png";
+import { site } from "../../data/site";
+import { cafeterias } from "../../data/cafeterias";
+
+const facts = [
+  { value: `${cafeterias.length} cafeterías`, label: "en La Fortuna" },
+  { value: "Desde las 8:00 AM", label: "Abierto todos los días" },
+  { value: "Aquí o para llevar", label: "Café recién preparado" },
+];
+---
+
+<section id="inicio" class="relative isolate flex min-h-svh flex-col overflow-hidden bg-espresso">
+  <!-- Fondo con espacio extra para el parallax -->
+  <div data-hero-bg class="absolute inset-0 -z-20 will-change-transform">
+    <Image
+      src={bg}
+      alt=""
+      width={2400}
+      widths={[640, 1024, 1600, 2400]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      class="h-full w-full object-cover"
+    />
+  </div>
+  <div class="absolute inset-0 -z-10 bg-linear-to-r from-espresso/95 via-espresso/75 to-espresso/40"></div>
+  <div class="absolute inset-0 -z-10 bg-linear-to-t from-espresso via-transparent to-espresso/60"></div>
+
+  <div
+    data-hero-content
+    class="mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-28 pb-12 lg:grid-cols-[1fr_auto] lg:gap-20"
+  >
+    <div class="text-center lg:text-left">
+      <p data-anim="eyebrow" class="mb-6 text-xs font-semibold uppercase tracking-[0.35em] text-caramel">
+        {site.location}
+      </p>
+      <h1 data-anim="title" class="font-display text-5xl leading-[1.05] font-semibold text-crema sm:text-6xl lg:text-7xl">
+        <span class="sr-only">{site.name}: </span>
+        <span data-hero-line class="block overflow-hidden pb-1"><span class="block">El mejor café</span></span>
+        <span data-hero-line class="block overflow-hidden pb-2">
+          <span class="block text-caramel italic">de Costa Rica</span>
+        </span>
+      </h1>
+      <p data-anim="text" class="mx-auto mt-6 max-w-md text-lg leading-relaxed text-crema/75 lg:mx-0">
+        Tostado con pasión para despertar tus sentidos. Visítanos frente a la catarata o en el centro de La Fortuna.
+      </p>
+      <div data-anim="cta" class="mt-10 flex flex-col justify-center gap-4 sm:flex-row lg:justify-start">
+        <a href="#menu" class="btn-primary">Ver nuestro menú</a>
+        <a href="#cafeterias" class="btn-outline">Encuéntranos</a>
+      </div>
+    </div>
+
+    <div data-anim="logo" class="order-first lg:order-none">
+      <Image
+        src={logo}
+        alt=""
+        width={440}
+        widths={[220, 440]}
+        sizes="(min-width: 1024px) 240px, 140px"
+        loading="eager"
+        class="mx-auto h-auto w-[140px] drop-shadow-[0_20px_40px_rgba(0,0,0,0.5)] lg:w-[240px]"
+      />
+    </div>
+  </div>
+
+  <!-- Datos rápidos -->
+  <div data-anim="facts" class="border-t border-white/10 bg-espresso/40 backdrop-blur-sm">
+    <dl class="mx-auto grid max-w-6xl grid-cols-1 divide-white/10 px-6 sm:grid-cols-3 sm:divide-x">
+      {
+        facts.map(({ value, label }) => (
+          <div class="py-4 text-center sm:py-6">
+            <dt class="font-display text-lg text-crema">{value}</dt>
+            <dd class="text-xs tracking-wider text-crema/60 uppercase">{label}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>

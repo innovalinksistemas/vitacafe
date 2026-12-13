@@ -1,26 +1,27 @@
 ---
-import Header from '../components/Header.astro';
-import Welcome from '../components/Welcome.astro';
-import Cafeteria from '../components/Cafeteria.astro'
-import Menu from '../components/Menu.astro'
-import Productos from '../components/Productos.astro'
-import Nosotros from '../components/Nosotros.astro'
-import Footer from '../components/Footer.astro';
-import Layout from '../layouts/Layout.astro';
-
-
-import "../styles/global.css";
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Layout from "../layouts/Layout.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Hero from "../components/sections/Hero.astro";
+import Cafeterias from "../components/sections/Cafeterias.astro";
+import Menu from "../components/sections/Menu.astro";
+import Productos from "../components/sections/Productos.astro";
+import Nosotros from "../components/sections/Nosotros.astro";
 ---
 
 <Layout>
-	<Header/>
-	<Welcome />
-	<Cafeteria/>
-	<Menu/>
-	<Productos/>
-	<Nosotros/>
-	<Footer/>
+  <Header />
+  <!-- Estructura requerida por GSAP ScrollSmoother; el header fijo queda fuera -->
+  <div id="smooth-wrapper">
+    <div id="smooth-content">
+      <main>
+        <Hero />
+        <Cafeterias />
+        <Menu />
+        <Productos />
+        <Nosotros />
+      </main>
+      <Footer />
+    </div>
+  </div>
 </Layout>

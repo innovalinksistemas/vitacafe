@@ -1,62 +1,86 @@
 ---
 import { Image } from "astro:assets";
-//  import face from "../assets/face.png";
-//  import insta from "../assets/insta.png";
- import logo from "../assets/logovitab.png";
-//  import whatsapp from "../assets/whatsapp.png"
-//  import mail from "../assets/mail.png"
+import logo from "../assets/logovitab.png";
+import { contact, nav, site, socials } from "../data/site";
+import { cafeterias } from "../data/cafeterias";
+
+const year = new Date().getFullYear();
 ---
 
-<footer id="footer" class="relative bg-[#43260F] shadow px-6 py-12">
-  <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-12">
-    <!-- Logo y redes -->
-    <div class="flex flex-col items-center text-white">
-      <Image class="w-64 sm:w-72 lg:w-[150px]" src={logo} alt="Innova logo" />
-      <div class="mt-4 text-center">
-        <h5 class="text-sm sm:text-base mb-2">Síguenos en nuestras redes sociales</h5>
-        <div class="flex justify-center gap-4">
-          <a href="https://www.facebook.com/share/1AKNHpUZjn/">
-            <!-- <Image class="h-8 w-8 sm:h-10 sm:w-10" src={face} alt="Facebook" /> -->
-          </a>
-          <a href="https://www.instagram.com/innovalink_cr/#">
-            <!-- <Image class="h-8 w-8 sm:h-10 sm:w-10" src={insta} alt="Instagram" /> -->
-          </a>
-        </div>
-      </div>
-    </div>
-
-    <!-- Info de contacto -->
-    <div class="flex flex-col text-white text-center text-sm sm:text-base font-medium gap-4">
-      <div class="flex items-center justify-center gap-2">
-        <!-- <Image class="w-6 sm:w-8" src={mail} alt="mail" /> -->
-        <a href="mailto:info@innovalinkcr.com" class="hover:underline">info@innovalinkcr.com</a>
-      </div>
-
-      <div class="flex items-center justify-center gap-2 pr-12">
-        <a href="https://wa.me/message/PSDJXRERKMOJI1">
-          <!-- <Image class="w-6 sm:w-8" src={whatsapp} alt="whatsapp" /> -->
-          <p>+506 6292 0784</p>
+<footer class="bg-coffee text-crema/80">
+  <div class="mx-auto grid max-w-6xl gap-12 px-6 py-16 text-center md:grid-cols-3 md:text-left">
+    <div class="flex flex-col items-center md:items-start">
+      <Image src={logo} alt={site.name} width={110} class="h-auto w-[110px]" />
+      <p class="mt-4 text-sm">{site.location}</p>
+      <div class="mt-5 flex gap-3">
+        <a
+          href={socials.facebook}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Facebook"
+          class="grid h-10 w-10 place-items-center rounded-full border border-white/20 transition-colors hover:border-caramel hover:text-caramel"
+        >
+          <svg class="h-4 w-4" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M14 8V6.2c0-.8.2-1.2 1.4-1.2H17V2h-2.6C11.3 2 10 3.5 10 6v2H8v3h2v11h4V11h2.6l.4-3h-3z"></path>
+          </svg>
         </a>
-
-      </div>
-
-      <div class="flex flex-col items-center">
-        <div class="flex items-center justify-center gap-2 mb-1">
-          <!-- <Image class="w-6 sm:w-8" src={reloj} alt="horario" /> -->
-          <p class="font-semibold">Horario de Atención</p>
-        </div>
-        <p>
-          Lunes a Viernes: 8:00 am - 6:00 pm <br />
-          Sábado y Domingo: 10:00 am - 4:00 pm
-        </p>
+        <a
+          href={socials.instagram}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Instagram"
+          class="grid h-10 w-10 place-items-center rounded-full border border-white/20 transition-colors hover:border-caramel hover:text-caramel"
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+            <circle cx="12" cy="12" r="4"></circle>
+            <circle cx="17.5" cy="6.5" r="0.5" fill="currentColor"></circle>
+          </svg>
+        </a>
       </div>
     </div>
 
+    <div>
+      <h3 class="mb-4 font-display text-lg text-crema">Contacto</h3>
+      <ul class="space-y-2 text-sm">
+        <li><a href={`mailto:${contact.email}`} class="hover:text-caramel">{contact.email}</a></li>
+        <li>
+          <a href={contact.whatsapp} target="_blank" rel="noopener noreferrer" class="hover:text-caramel">
+            WhatsApp {contact.phone}
+          </a>
+        </li>
+      </ul>
+      <h3 class="mt-8 mb-4 font-display text-lg text-crema">Horario de atención</h3>
+      <ul class="space-y-2 text-sm">
+        {
+          cafeterias.map(({ shortName, hours }) => (
+            <li>
+              <span class="block text-crema">{shortName}</span>
+              {hours}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
 
+    <nav aria-label="Pie de página">
+      <h3 class="mb-4 font-display text-lg text-crema">Explora</h3>
+      <ul class="space-y-2 text-sm">
+        {
+          nav.map(({ label, href }) => (
+            <li>
+              <a href={href} class="hover:text-caramel">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
   </div>
 
-
-  <span class="block text-xs sm:text-sm text-gray-300 text-center mt-10">
-    © 2025 <a href="https://www.innovalinkcr.com" class="hover:underline">Innovalinkcr</a>. Todos los derechos reservados.
-  </span>
+  <div class="border-t border-white/10 py-6 text-center text-xs text-crema/60">
+    © {year} {site.name}. Todos los derechos reservados · Desarrollado por
+    <a href="https://www.innovalinkcr.com" target="_blank" rel="noopener noreferrer" class="hover:text-caramel">Innovalink</a>
+  </div>
 </footer>

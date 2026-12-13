@@ -1,0 +1,201 @@
+---
+import { Image } from "astro:assets";
+import SectionHeading from "../ui/SectionHeading.astro";
+import vaso1 from "../../assets/vaso1.png";
+import vaso2 from "../../assets/vaso2.png";
+import { menu, type MenuCategory, type MenuItem } from "../../data/menu";
+import { formatCRC } from "../../lib/format";
+
+interface Column {
+  title?: string;
+  subtitle?: string;
+  singlePrice?: boolean;
+  items: MenuItem[];
+  /** Segunda mitad de una categoría: en móvil no repite el encabezado */
+  continued?: boolean;
+}
+
+// Agrupa las categorías por pestaña, respetando el orden del archivo de datos
+const tabs: { label: string; categories: MenuCategory[] }[] = [];
+for (const cat of menu) {
+  const tab = tabs.find((t) => t.label === cat.tab);
+  if (tab) tab.categories.push(cat);
+  else tabs.push({ label: cat.tab, categories: [cat] });
+}
+
+// Una sola categoría → se reparte en dos columnas equilibradas.
+// Varias categorías → cada una es una columna con su propio título.
+const columnsFor = (categories: MenuCategory[]): Column[] => {
+  if (categories.length > 1) return categories;
+  const { items, singlePrice } = categories[0];
+  const half = Math.ceil(items.length / 2);
+  return [
+    { singlePrice, items: items.slice(0, half) },
+    { singlePrice, items: items.slice(half), continued: true },
+  ];
+};
+
+const countItems = (categories: MenuCategory[]) => categories.reduce((n, c) => n + c.items.length, 0);
+---
+
+<section id="menu" class="bg-espresso px-6 py-24">
+  <div class="mx-auto max-w-5xl">
+    <SectionHeading
+      eyebrow="Para disfrutar aquí o llevar"
+      title="Nuestro Menú"
+      description="Precios en colones (₡)."
+      tone="dark"
+    />
+
+    <div data-menu data-reveal>
+      <!-- Pestañas: se muestran solo con JavaScript; sin JS todas las categorías quedan visibles -->
+      <div class="mb-10 flex justify-center">
+        <div
+          role="tablist"
+          aria-label="Categorías del menú"
+          hidden
+          class="flex max-w-full gap-1 overflow-x-auto rounded-full bg-coffee/60 p-1 ring-1 ring-white/10 [scrollbar-width:none]"
+        >
+          {
+            tabs.map((tab, i) => (
+              <button
+                type="button"
+                role="tab"
+                id={`menu-tab-${i}`}
+                aria-controls={`menu-panel-${i}`}
+                aria-selected={i === 0 ? "true" : "false"}
+                tabindex={i === 0 ? 0 : -1}
+                class="shrink-0 cursor-pointer rounded-full px-4 py-2.5 text-sm font-medium whitespace-nowrap text-crema/70 transition-colors hover:text-crema focus-visible:outline-2 focus-visible:outline-caramel aria-selected:bg-caramel aria-selected:text-espresso sm:px-6"
+              >
+                {tab.label}
+                <span class="ml-1 hidden text-xs opacity-60 sm:inline">{countItems(tab.categories)}</span>
+              </button>
+            ))
+          }
+        </div>
+      </div>
+
+      {
+        tabs.map((tab, i) => (
+          <div
+            role="tabpanel"
+            id={`menu-panel-${i}`}
+            aria-labelledby={`menu-tab-${i}`}
+            data-menu-panel
+            class="mb-14 last:mb-0 js:mb-0"
+          >
+            <h3 class="mb-6 text-center font-display text-2xl text-crema js:sr-only">{tab.label}</h3>
+
+            <div class:list={["grid gap-x-14 md:grid-cols-2", tab.categories.length > 1 ? "gap-y-10" : "gap-y-0"]}>
+              {columnsFor(tab.categories).map((col) => (
+                <div>
+                  {col.title && (
+                    <div class="mb-2">
+                      <h4 class="font-display text-xl font-semibold text-crema">{col.title}</h4>
+                      {col.subtitle && <p class="text-xs tracking-[0.2em] text-caramel uppercase">{col.subtitle}</p>}
+                    </div>
+                  )}
+
+                  <!-- Encabezado de precios con los vasos como referencia de tamaño -->
+                  <div
+                    data-menu-head
+                    class:list={[
+                      "flex h-14 items-end justify-end border-b border-caramel/30 pb-2 text-[10px] font-semibold tracking-widest text-crema/50 uppercase",
+                      col.continued && "hidden md:flex",
+                    ]}
+                  >
+                    {col.singlePrice ? (
+                      <span class="w-16 text-right">Precio</span>
+                    ) : (
+                      <>
+                        <span class="flex w-16 flex-col items-end gap-1">
+                          <Image src={vaso1} alt="" width={32} loading="eager" class="h-5 w-auto opacity-90" />
+                          Single
+                        </span>
+                        <span class="flex w-16 flex-col items-end gap-1 text-caramel/80">
+                          <Image src={vaso2} alt="" width={36} loading="eager" class="h-6 w-auto opacity-90" />
+                          Double
+                        </span>
+                      </>
+                    )}
+                  </div>
+
+                  <ul class:list={[col.continued && "border-t border-white/5 md:border-t-0"]}>
+                    {col.items.map((item) => (
+                      <li class="border-b border-white/5 py-3 last:border-0">
+                        <div class="flex items-baseline gap-2">
+                          <span class="text-[15px] text-crema">{item.name}</span>
+                          <span aria-hidden="true" class="min-w-4 flex-1 md:-translate-y-1 md:border-b md:border-dotted md:border-crema/15" />
+                          <span class="w-16 shrink-0 text-right text-sm text-latte tabular-nums">
+                            {item.single ? formatCRC(item.single) : <span class="sr-only">No disponible</span>}
+                          </span>
+                          {!col.singlePrice && (
+                            <span class="w-16 shrink-0 text-right text-sm text-caramel tabular-nums">
+                              {item.double ? formatCRC(item.double) : <span class="sr-only">No disponible</span>}
+                            </span>
+                          )}
+                        </div>
+                        {item.note && <p class="mt-0.5 text-xs text-crema/45">{item.note}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+  const root = document.querySelector<HTMLElement>("[data-menu]")!;
+  const tablist = root.querySelector<HTMLElement>("[role='tablist']")!;
+  const tabs = [...root.querySelectorAll<HTMLButtonElement>("[role='tab']")];
+  const panels = [...root.querySelectorAll<HTMLElement>("[data-menu-panel]")];
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  const select = (index: number, focus = false) => {
+    tabs.forEach((tab, i) => {
+      tab.setAttribute("aria-selected", String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    panels.forEach((panel, i) => (panel.hidden = i !== index));
+    if (focus) tabs[index].focus();
+
+    if (!reduceMotion.matches) {
+      gsap.fromTo(
+        panels[index].querySelectorAll("li, [data-menu-head], h4"),
+        { autoAlpha: 0, y: 12 },
+        { autoAlpha: 1, y: 0, duration: 0.45, stagger: 0.025, ease: "power2.out", overwrite: true },
+      );
+    }
+    // La altura del menú cambia: recalcular posiciones del scroll suave y animaciones
+    ScrollTrigger.refresh();
+  };
+
+  tablist.hidden = false;
+  panels.forEach((panel, i) => (panel.hidden = i !== 0));
+
+  tabs.forEach((tab, i) => tab.addEventListener("click", () => select(i)));
+
+  // Navegación con teclado (patrón ARIA de pestañas)
+  tablist.addEventListener("keydown", (e) => {
+    const current = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (current < 0) return;
+    const keys: Record<string, number> = {
+      ArrowRight: (current + 1) % tabs.length,
+      ArrowLeft: (current - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    if (e.key in keys) {
+      e.preventDefault();
+      select(keys[e.key], true);
+    }
+  });
+</script>

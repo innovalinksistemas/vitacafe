@@ -1,1 +1,56 @@
 @import "tailwindcss";
+
+/* Variante `js:` → aplica solo cuando JavaScript está activo (clase .js en <html>) */
+@custom-variant js (&:where(.js, .js *));
+
+/* Sistema de diseño Vita Café */
+@theme {
+  --color-espresso: #1f1209;
+  --color-coffee: #43260f;
+  --color-coffee-light: #6b3e26;
+  --color-crema: #f7f0e6;
+  --color-latte: #e9dac6;
+  --color-caramel: #c8913a;
+  --color-caramel-dark: #a8742a;
+
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-espresso font-sans text-espresso antialiased;
+  }
+
+  /* Compensa el header fijo al navegar con anclas */
+  section[id] {
+    scroll-margin-top: 4.5rem;
+  }
+
+  /* Elementos del hero ocultos hasta que GSAP los anima.
+     Si el script no carga, se muestran igual a los 2.5 s. */
+  @media (prefers-reduced-motion: no-preference) {
+    .js [data-anim] {
+      visibility: hidden;
+      animation: reveal-fallback 0s 2.5s forwards;
+    }
+  }
+
+  @keyframes reveal-fallback {
+    to {
+      visibility: visible;
+    }
+  }
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3 text-sm font-semibold tracking-wide transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-caramel;
+}
+
+@utility btn-primary {
+  @apply btn bg-caramel text-espresso hover:bg-caramel-dark hover:text-white;
+}
+
+@utility btn-outline {
+  @apply btn border border-white/70 text-white hover:bg-white hover:text-espresso;
+}
